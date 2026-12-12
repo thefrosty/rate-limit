@@ -23,7 +23,7 @@
   },
   "require": {
     "php": "^8.4",
-    "thefrosty/wp-utilities": "^3.11"
+    "thefrosty/wp-utilities": "^4.4"
   },
   "require-dev": {
     "phpunit/phpunit": "^9.6",
