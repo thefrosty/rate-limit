@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace TheFrosty\RateLimit\Tests;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpFoundation\Request;
 use function TheFrosty\RateLimit\isSiteHealthRequest;
 
@@ -19,9 +20,7 @@ final class SiteHealthTest extends TestCase
         yield 'plain permalink' => [self::request('/?rest_route=/wp-site-health/v1/tests/https-status')];
     }
 
-    /**
-     * @dataProvider siteHealthRequests
-     */
+    #[DataProvider('siteHealthRequests')]
     public function test_site_health_routes_are_exempt(Request $request): void
     {
         self::assertTrue(isSiteHealthRequest($request));
@@ -44,9 +43,7 @@ final class SiteHealthTest extends TestCase
         yield 'front end' => [self::request('/wp-site-health/')];
     }
 
-    /**
-     * @dataProvider nonSiteHealthRequests
-     */
+    #[DataProvider('nonSiteHealthRequests')]
     public function test_other_routes_are_not_exempt(Request $request): void
     {
         self::assertFalse(isSiteHealthRequest($request));
