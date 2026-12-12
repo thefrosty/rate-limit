@@ -33,7 +33,7 @@ jobs:
       WORDPRESS_DB_HOST: 127.0.0.1:3306
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: shivammathur/setup-php@v2
         with:
