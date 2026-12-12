@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace TheFrosty\RateLimit\Tests;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpFoundation\Request;
 use function TheFrosty\RateLimit\getClientIp;
 use const TheFrosty\RateLimit\MAX_REQUESTS_PER_MINUTE;
@@ -29,9 +30,7 @@ final class ClientIpTest extends TestCase
         yield 'X-Forwarded-For list' => ['HTTP_X_FORWARDED_FOR', '1.1.1.1, 2.2.2.2'];
     }
 
-    /**
-     * @dataProvider spoofedHeaders
-     */
+    #[DataProvider('spoofedHeaders')]
     public function test_client_supplied_headers_cannot_bypass_the_limit(string $header, string $value): void
     {
         $allowed = self::allowedBeforeLimit(static fn(): Request => self::request(server: [$header => $value]));
