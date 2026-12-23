@@ -23,7 +23,6 @@ use function array_key_exists;
 use function array_values;
 use function current_user_can;
 use function defined;
-use function filter_var;
 use function function_exists;
 use function header;
 use function headers_sent;
@@ -41,10 +40,10 @@ use function str_contains;
 use function str_starts_with;
 use function strlen;
 use function substr;
+use function TheFrosty\WpUtilities\getIpAddress;
 use function TheFrosty\WpUtilities\getRequest;
 use function time;
 use function wp_send_json;
-use const FILTER_VALIDATE_IP;
 use const MINUTE_IN_SECONDS;
 use const WP_CLI;
 
@@ -56,21 +55,17 @@ const NEVER_RATE_LIMITED_IPS = [
 
 /**
  * Resolve the client IP without trusting client-supplied headers.
- * Uses REMOTE_ADDR unless REMOTE_ADDR is a proxy registered via the `thefrosty/rate_limit/trusted_proxies`
- * filter (IPs or CIDR ranges), in which case the X-Forwarded-For chain is walked by Symfony.
+ * Uses REMOTE_ADDR unless it belongs to Cloudflare or to a proxy (IPs or CIDR ranges) registered via the
+ * `thefrosty/rate_limit/trusted_proxies` or `thefrosty/wp_utilities/trusted_proxies` filter.
  * @param Request $request
  * @return string|null
  */
 function getClientIp(Request $request): ?string
 {
     $proxies = apply_filters('thefrosty/rate_limit/trusted_proxies', []);
-    if (is_array($proxies) && $proxies !== []) {
-        Request::setTrustedProxies(array_values(array_filter($proxies, 'is_string')), Request::HEADER_X_FORWARDED_FOR);
-    }
+    $proxies = is_array($proxies) ? array_values(array_filter($proxies, 'is_string')) : [];
 
-    $ip = $request->getClientIp();
-
-    return is_string($ip) && filter_var($ip, FILTER_VALIDATE_IP) !== false ? $ip : null;
+    return getIpAddress($request, $proxies !== [] ? $proxies : null);
 }
 
 /**

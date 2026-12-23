@@ -69,6 +69,24 @@ final class ClientIpTest extends TestCase
         self::assertSame(self::CLIENT_IP, getClientIp($request));
     }
 
+    public function test_cloudflare_visitors_get_their_own_address(): void
+    {
+        $request = self::request(
+            server: ['REMOTE_ADDR' => '173.245.48.5', 'HTTP_CF_CONNECTING_IP' => '198.51.100.9']
+        );
+
+        self::assertSame('198.51.100.9', getClientIp($request));
+    }
+
+    public function test_shared_trusted_proxies_filter_is_used(): void
+    {
+        add_filter('thefrosty/wp_utilities/trusted_proxies', static fn(): array => ['10.0.0.0/8']);
+
+        $request = self::request(server: ['REMOTE_ADDR' => '10.0.0.2', 'HTTP_X_FORWARDED_FOR' => '198.51.100.9']);
+
+        self::assertSame('198.51.100.9', getClientIp($request));
+    }
+
     public function test_invalid_remote_addr_resolves_to_null(): void
     {
         self::assertNull(getClientIp(self::request(server: ['REMOTE_ADDR' => 'garbage'])));
