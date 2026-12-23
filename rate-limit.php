@@ -5,7 +5,7 @@ declare(strict_types=1);
 /**
  * Plugin Name: Rate Limit
  * Description: Rate Limit API.
- * Version: 0.2.0
+ * Version: 0.2.1
  * Author: Austin Passy
  * Author URI: https://austin.passy.co
  * @ref https://wp-tutorials.tech/optimise-wordpress/rate-limit-wordpress-api-calls/
