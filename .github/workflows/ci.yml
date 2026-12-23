@@ -1,9 +1,21 @@
 name: CI
 
+# A change to only Markdown or docs/ skips CI.
 on:
   push:
     branches: [ main ]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
   pull_request:
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+
+# Cancels all previous workflow runs for the same branch that have not yet completed.
+concurrency:
+  group: "${{ github.workflow }}-${{ github.ref }}"
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -11,20 +23,6 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-
-    services:
-      mysql:
-        image: mysql:8.0
-        env:
-          MYSQL_DATABASE: wordpress_test
-          MYSQL_ROOT_PASSWORD: root
-        ports:
-          - 3306:3306
-        options: >-
-          --health-cmd="mysqladmin ping"
-          --health-interval=10s
-          --health-timeout=10s
-          --health-retries=10
 
     env:
       WORDPRESS_DB_NAME: wordpress_test
@@ -41,6 +39,11 @@ jobs:
           extensions: mysqli
           coverage: pcov
           tools: composer:v2
+
+      - name: Start the runner's MySQL
+        run: |
+          sudo systemctl start mysql.service
+          mysql --host=127.0.0.1 --user=root --password=root --execute='CREATE DATABASE wordpress_test'
 
       - name: Validate composer.json
         run: composer validate --no-check-lock
